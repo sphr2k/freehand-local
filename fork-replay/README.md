@@ -4,6 +4,8 @@
 `e4bfb390e25f8eba3b4c84c55d342aa4ec1b617c` (FreeHand 0.1.6 Preview):
 ACP integration and connection selection, goal mode, Copilot Enterprise login and shared Copilot CLI state,
 plus their tests, documentation and agent instruction. The replay infrastructure itself is not part of the patch.
+Goal mode is based on Microsoft FreeHand PR #687, commit `d4e7ae9b712148d2b37eb612d421f3a33a5e2d88`,
+ported to this upstream base and extended to support ACP. Legacy goals are read as paused when necessary.
 
 To validate and apply the fork to a **disposable upstream checkout**:
 
