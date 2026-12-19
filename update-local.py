@@ -90,10 +90,11 @@ def overlay_is_applied(manifest):
 def restore_overlay(manifest):
     if not overlay_is_applied(manifest):
         raise RuntimeError("Submodule changes do not exactly match the overlay; preserve or review them manually")
-    paths = [entry["path"] for entry in manifest["files"] if entry["kind"] == "python"]
+    paths = [entry["path"] for entry in manifest["files"]
+             if entry["kind"] == "python" or entry.get("before") is not None]
     run("git", "restore", "--worktree", "--", *paths, cwd=UPSTREAM)
     for entry in manifest["files"]:
-        if entry["kind"] == "file":
+        if entry.get("before") is None:
             path = UPSTREAM / entry["path"]
             if path.exists():
                 path.unlink()
