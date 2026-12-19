@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Validate and apply the FreeHand fork overlay to the pinned upstream submodule."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+UPSTREAM = ROOT / "upstream"
+REPLAY = ROOT / "fork-replay" / "apply.py"
+
+
+def run(*args, cwd=ROOT, capture=False):
+    result = subprocess.run(args, cwd=cwd, text=True, check=False,
+                            stdout=subprocess.PIPE if capture else None,
+                            stderr=subprocess.STDOUT if capture else None)
+    if result.returncode:
+        raise RuntimeError(result.stdout.strip() if capture else f"Command failed: {' '.join(args)}")
+    return result.stdout.strip() if capture else ""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("check", "apply", "upgrade"), nargs="?", default="check")
+    args = parser.parse_args()
+    if not UPSTREAM.is_dir():
+        raise RuntimeError("Initialize the submodule first: git submodule update --init")
+    target = run("git", "rev-parse", "HEAD", cwd=UPSTREAM, capture=True)
+    if args.command == "upgrade":
+        run("git", "fetch", "origin", "main", cwd=UPSTREAM)
+        target = run("git", "rev-parse", "FETCH_HEAD", cwd=UPSTREAM, capture=True)
+
+    manifest = json.loads((ROOT / "fork-replay" / "fork-patches.json").read_text())
+    # Validate in an isolated worktree; the active submodule is untouched on mismatch.
+    with tempfile.TemporaryDirectory(prefix="freehand-overlay-") as temp:
+        candidate = Path(temp) / "upstream"
+        run("git", "worktree", "add", "--detach", str(candidate), target, cwd=UPSTREAM)
+        try:
+            run(sys.executable, str(REPLAY), str(candidate), "--check")
+        finally:
+            run("git", "worktree", "remove", "--force", str(candidate), cwd=UPSTREAM)
+
+    if args.command == "check":
+        print(f"Overlay matches {target[:12]}.")
+        return
+    current_changes = run("git", "status", "--porcelain", "--untracked-files=all", cwd=UPSTREAM, capture=True)
+    if current_changes:
+        raise RuntimeError("Submodule has local changes; preserve them before applying or upgrading")
+    run("git", "checkout", "--detach", target, cwd=UPSTREAM)
+    run(sys.executable, str(REPLAY), str(UPSTREAM))
+    print(f"Overlay applied to {target[:12]}. Record the pin with git add upstream.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        print(error, file=sys.stderr)
+        raise SystemExit(1)
