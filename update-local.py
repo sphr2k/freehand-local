@@ -19,7 +19,7 @@ def run(*args, cwd=ROOT, capture=False):
                             stderr=subprocess.STDOUT if capture else None)
     if result.returncode:
         raise RuntimeError(result.stdout.strip() if capture else f"Command failed: {' '.join(args)}")
-    return result.stdout.strip() if capture else ""
+    return result.stdout.rstrip("\n") if capture else ""
 
 
 def main():
@@ -90,7 +90,7 @@ def overlay_is_applied(manifest):
 def restore_overlay(manifest):
     if not overlay_is_applied(manifest):
         raise RuntimeError("Submodule changes do not exactly match the overlay; preserve or review them manually")
-    paths = [entry["path"] for entry in manifest["files"]]
+    paths = [entry["path"] for entry in manifest["files"] if entry["kind"] == "python"]
     run("git", "restore", "--worktree", "--", *paths, cwd=UPSTREAM)
     for entry in manifest["files"]:
         if entry["kind"] == "file":
