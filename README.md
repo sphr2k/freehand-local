@@ -19,12 +19,11 @@ python3 update-local.py check
 
 Upgrade checks upstream `main` in an isolated worktree first. If every AST anchor and guarded file matches, it
 checks out that upstream commit and applies the overlay. If validation fails, the checked-out submodule is left
-untouched. Commit the new submodule pin in this repository after a successful upgrade:
+untouched. After applying the overlay, the updater starts the FreeHand CLI as a smoke test. If it succeeds,
+the updater commits a changed submodule pin. The updater requires `uv` for the smoke test:
 
 ```sh
 ./update-local.py
-git add upstream
-git commit -m 'Update FreeHand upstream'
 ```
 
 The AST replay checks direct Python module statements and class members and requires every anchor to match exactly

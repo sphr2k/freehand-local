@@ -45,6 +45,9 @@ def main():
         raise RuntimeError("Submodule has local changes; preserve them before applying")
 
     if args.command == "upgrade":
+        staged = run("git", "diff", "--cached", "--name-only", "--", "upstream", capture=True)
+        if staged:
+            raise RuntimeError("The upstream pin is already staged; commit or unstage it before upgrading")
         run("git", "fetch", "origin", "main", cwd=UPSTREAM)
         target = run("git", "rev-parse", "FETCH_HEAD", cwd=UPSTREAM, capture=True)
     # Validate in an isolated worktree; the active submodule is untouched on mismatch.
@@ -66,7 +69,15 @@ def main():
         raise RuntimeError("Submodule has local changes; preserve them before applying or upgrading")
     run("git", "checkout", "--detach", target, cwd=UPSTREAM)
     run(sys.executable, str(REPLAY), str(UPSTREAM))
-    print(f"Overlay applied to {target[:12]}. Record the pin with git add upstream.")
+    print(f"Overlay applied to {target[:12]}.", flush=True)
+    if args.command == "upgrade":
+        run("uv", "run", "--project", str(UPSTREAM), "python", "-m", "freehand", "--version", cwd=UPSTREAM)
+        pinned = run("git", "rev-parse", "HEAD:upstream", capture=True)
+        if pinned != target:
+            run("git", "add", "--", "upstream")
+            run("git", "commit", "--only", "-m", f"Update FreeHand upstream to {target[:12]}", "--", "upstream")
+        else:
+            print("Upstream pin unchanged; no commit needed.")
 
 
 def overlay_is_applied(manifest):
