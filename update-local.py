@@ -94,7 +94,7 @@ def restore_overlay(manifest):
              if entry["kind"] == "python" or entry.get("before") is not None]
     run("git", "restore", "--worktree", "--", *paths, cwd=UPSTREAM)
     for entry in manifest["files"]:
-        if entry.get("before") is None:
+        if entry["kind"] == "file" and entry.get("before") is None:
             path = UPSTREAM / entry["path"]
             if path.exists():
                 path.unlink()
