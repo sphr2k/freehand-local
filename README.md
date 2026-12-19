@@ -34,3 +34,17 @@ reviewed overlay update. See [`fork-replay/README.md`](fork-replay/README.md) fo
 
 The initial submodule pin is the upstream commit recorded as the base of the migrated fork overlay. The currently
 checked-out FreeHand fork is not altered by this repository.
+
+## T3 Code via Antigravity
+
+After `mise run update`, configure a FreeHand model connection in the CLI (`mise run run`).
+The executable [`agy`](agy) wrapper uses `upstream/.venv/bin/python` and runs FreeHand's ACP server.
+
+1. In T3 Code, add a separate **Antigravity** provider instance named **FreeHand**.
+2. Set **Binary path** to the absolute path printed by `realpath ./agy`, without arguments.
+3. Connect and select a FreeHand model. The wrapper acknowledges the ACP sign-in request;
+   FreeHand uses its own credentials, not a Gemini API key.
+4. Send `/goal test the setup` as a standalone message to try session goals.
+
+The wrapper maps resume to session load and supports only the default execution mode.
+Antigravity-specific profile and logging arguments are ignored. The provider keeps the Antigravity icon.

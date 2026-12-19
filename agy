@@ -1,0 +1,46 @@
+#!/bin/sh
+'''exec' "$(dirname "$0")/upstream/.venv/bin/python" -I "$0" "$@"
+' '''
+import sys
+
+from freehand import acp, cli
+
+if sys.argv[1:2] != ['acp']:
+    sys.exit('Usage: agy acp')
+
+original = acp.Server.dispatch
+
+
+def mode_option():
+    # Freehand has one execution mode. T3 otherwise tries to set an unknown "mode" option.
+    return {"id": "mode", "category": "mode", "type": "select", "name": "Mode",
+            "currentValue": "default", "options": [{"value": "default", "name": "Freehand"}]}
+
+
+def dispatch(self, method, params, rid):
+    # T3 requests Google sign-in; Freehand checks its own credentials at prompt time.
+    if method == 'authenticate' and self.initialized:
+        return {}
+    if method == 'session/resume':
+        method = 'session/load'
+    if method == 'session/set_config_option' and params.get('configId') == 'mode' and self.initialized:
+        conv = self.sessions.get(acp.string(params, 'sessionId'))
+        if conv is None:
+            raise acp.RpcError(-32602, 'Unknown sessionId.')
+        if params.get('value') != 'default':
+            raise acp.RpcError(-32602, 'Freehand supports only its default mode.')
+        return {'configOptions': [*conv.model_options(), mode_option()]}
+    result = original(self, method, params, rid)
+    if method in ('session/new', 'session/load', 'session/set_config_option'):
+        result['configOptions'].append(mode_option())
+    if method == 'initialize':
+        # Do not advertise a Freehand release as an Antigravity CLI version.
+        info = result['agentInfo']
+        info['version'] = 'freehand-' + info['version']
+    return result
+
+
+acp.Server.dispatch = dispatch
+# T3 supplies Antigravity-specific profile and logging arguments.
+sys.argv = ['freehand', 'acp']
+sys.exit(cli.main())
