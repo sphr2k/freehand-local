@@ -1,6 +1,7 @@
 # Freehand fork patch replay
 
-`fork-patches.json` records the complete fork changes from base `3a712af82a5a0f3f7097563b7dceae0489e2ed9e`:
+`fork-patches.json` records the complete fork changes replayed onto upstream base
+`e4bfb390e25f8eba3b4c84c55d342aa4ec1b617c` (FreeHand 0.1.6 Preview):
 ACP integration and connection selection, goal mode, Copilot Enterprise login and shared Copilot CLI state,
 plus their tests, documentation and agent instruction. The replay infrastructure itself is not part of the patch.
 
