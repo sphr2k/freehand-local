@@ -1,0 +1,7 @@
+[tasks.update]
+description = "Update FreeHand and apply the overlay"
+run = "./update-local.py"
+
+[tasks.run]
+description = "Start FreeHand"
+run = "uv run --project upstream freehand"
