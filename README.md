@@ -8,7 +8,7 @@ Initialize and apply the overlay:
 ```sh
 git clone --recurse-submodules https://github.com/sphr2k/freehand-local.git
 cd freehand-local
-python3 update-local.py apply
+./update-local.py
 ```
 
 Check whether the overlay still applies to the pinned upstream commit:
@@ -22,7 +22,7 @@ checks out that upstream commit and applies the overlay. If validation fails, th
 untouched. Commit the new submodule pin in this repository after a successful upgrade:
 
 ```sh
-python3 update-local.py upgrade
+./update-local.py
 git add upstream
 git commit -m 'Update FreeHand upstream'
 ```

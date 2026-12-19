@@ -3,7 +3,6 @@
 import argparse
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,7 +23,7 @@ def run(*args, cwd=ROOT, capture=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("check", "apply", "upgrade", "restore"), nargs="?", default="check")
+    parser.add_argument("command", choices=("check", "apply", "upgrade", "restore"), nargs="?", default="upgrade")
     args = parser.parse_args()
     if not UPSTREAM.is_dir():
         raise RuntimeError("Initialize the submodule first: git submodule update --init")
@@ -37,8 +36,8 @@ def main():
 
     current_changes = run("git", "status", "--porcelain", "--untracked-files=all", cwd=UPSTREAM, capture=True)
     if current_changes and args.command == "upgrade":
-        restore_overlay(manifest)
-        current_changes = ""
+        if not overlay_is_applied(manifest):
+            raise RuntimeError("Submodule changes do not exactly match the overlay; preserve or review them manually")
     elif current_changes and args.command == "apply":
         if overlay_is_applied(manifest):
             print("Overlay is already applied.")
@@ -60,6 +59,8 @@ def main():
     if args.command == "check":
         print(f"Overlay matches {target[:12]}.")
         return
+    if current_changes and args.command == "upgrade":
+        restore_overlay(manifest)
     current_changes = run("git", "status", "--porcelain", "--untracked-files=all", cwd=UPSTREAM, capture=True)
     if current_changes:
         raise RuntimeError("Submodule has local changes; preserve them before applying or upgrading")
