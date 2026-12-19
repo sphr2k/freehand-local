@@ -1,6 +1,6 @@
 [tasks.update]
 description = "Update FreeHand and apply the overlay"
-run = "./update-local.py"
+run = "./fork-replay/update-local.py"
 
 [tasks.run]
 description = "Start FreeHand"

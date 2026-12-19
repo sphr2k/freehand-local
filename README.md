@@ -16,7 +16,7 @@ Start the CLI with `mise run run`, or the web interface with `mise run run -- we
 Check whether the overlay still applies to the pinned upstream commit:
 
 ```sh
-python3 update-local.py check
+python3 fork-replay/update-local.py check
 ```
 
 Upgrade checks upstream `main` in an isolated worktree first. If every AST anchor and guarded file matches, it

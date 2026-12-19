@@ -7,9 +7,10 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent
+OVERLAY = Path(__file__).resolve().parent
+ROOT = OVERLAY.parent
 UPSTREAM = ROOT / "upstream"
-REPLAY = ROOT / "fork-replay" / "apply.py"
+REPLAY = OVERLAY / "apply.py"
 
 
 def run(*args, cwd=ROOT, capture=False):
@@ -28,7 +29,7 @@ def main():
     if not UPSTREAM.is_dir():
         raise RuntimeError("Initialize the submodule first: git submodule update --init")
     target = run("git", "rev-parse", "HEAD", cwd=UPSTREAM, capture=True)
-    manifest = json.loads((ROOT / "fork-replay" / "fork-patches.json").read_text())
+    manifest = json.loads((OVERLAY / "fork-patches.json").read_text())
     if args.command == "restore":
         restore_overlay(manifest)
         print("Overlay removed; upstream working tree restored.")

@@ -8,8 +8,8 @@ plus their tests, documentation and agent instruction. The replay infrastructure
 To validate and apply the fork to a **disposable upstream checkout**:
 
 ```sh
-python3 scripts/fork-replay/apply.py /path/to/checkout --check
-python3 scripts/fork-replay/apply.py /path/to/checkout
+python3 fork-replay/apply.py /path/to/checkout --check
+python3 fork-replay/apply.py /path/to/checkout
 ```
 
 The complete replay uses Python's AST to restrict each Python change to module statements and direct class members,
@@ -27,8 +27,8 @@ The two individual ast-grep 0.51.3 rules are retained for independent experiment
 complete fork and must not be run in addition to the complete replay:
 
 ```sh
-python3 scripts/fork-replay/replay.py /path/to/copy/acp.py server-open
-python3 scripts/fork-replay/replay.py /path/to/copy/copilot_bridge.py copilot-home
+python3 fork-replay/replay.py /path/to/copy/acp.py server-open
+python3 fork-replay/replay.py /path/to/copy/copilot_bridge.py copilot-home
 ```
 
 The individual runner requires exactly one match, checks that the result compiles and leaves the input unchanged
